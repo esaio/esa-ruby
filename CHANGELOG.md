@@ -1,6 +1,8 @@
 ## Unreleased
 
-Nothing
+- Support json 3 (json 2 is still supported)
+  - **changed**: Require faraday >= 2.14.4, the first version that works with json 3
+  - Note: with json 3, requests whose params have duplicate keys (e.g. `{ name: 1, 'name' => 2 }`) or non-ASCII strings in ASCII-8BIT (binary) encoding raise an error
 
 ## 3.7.0 (2026-08-04)
 
