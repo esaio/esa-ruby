@@ -102,6 +102,32 @@ RSpec.describe Esa::Client do
     end
   end
 
+  describe 'JSON request and response' do
+    let(:current_team) { 'test-team' }
+    let(:response_headers) { { 'Content-Type' => 'application/json; charset=utf-8' } }
+
+    it 'parses JSON response body' do
+      stub_request(:get, 'https://api.esa.io/v1/teams')
+        .to_return(status: 200, body: '{"teams":[{"name":"チーム"}]}', headers: response_headers)
+
+      expect(client.teams.body).to eq('teams' => [{ 'name' => 'チーム' }])
+    end
+
+    it 'sends params as JSON and parses JSON response body' do
+      stub_request(:post, 'https://api.esa.io/v1/teams/test-team/posts')
+        .with(
+          body: '{"post":{"name":"記事"}}',
+          headers: { 'Content-Type' => 'application/json' }
+        )
+        .to_return(status: 201, body: '{"number":1,"name":"記事"}', headers: response_headers)
+
+      response = client.create_post(name: '記事')
+
+      expect(response.status).to eq(201)
+      expect(response.body).to eq('number' => 1, 'name' => '記事')
+    end
+  end
+
   describe '#create_attachment' do
     let(:current_team) { 'test-team' }
     let(:file) { File.open('spec/fixtures/files/egg.png') }
